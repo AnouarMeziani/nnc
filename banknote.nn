@@ -1,0 +1,4 @@
+# banknote authentication MLP
+input 4
+dense 8 relu
+dense 1 sigmoid
