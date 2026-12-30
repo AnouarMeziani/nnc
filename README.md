@@ -9,7 +9,8 @@ It reads a network description and will generate C, then MIPS.
 
 ## Roadmap
 - [x] Read the network description (Flex + Bison)
-- [ ] Store the layers (IR) and load trained weights
+- [x] Store the layers in memory (IR)
+- [ ] Load trained weights
 - [ ] Generate float C and compare with the NumPy model
 - [ ] Quantize to integers and measure accuracy / memory
 - [ ] Generate MIPS
