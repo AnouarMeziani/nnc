@@ -33,6 +33,30 @@ static void print_network(void) {
     }
     printf("total: %d params\n", total);
 }
+/* reads the trained numbers, layer by layer, neuron by neuron */
+static double *weights;
+
+static void load_weights(const char *path) {
+    int total = 0;
+    for (int i = 0; i < count; i++)
+        total += net[i].in * net[i].out + net[i].out;
+    FILE *f = fopen(path, "r");
+    if (!f) { perror(path); exit(1); }
+    weights = malloc(total * sizeof *weights);
+    if (!weights) { perror("malloc"); exit(1); }
+    for (int i = 0; i < total; i++)
+        if (fscanf(f, "%lf", &weights[i]) != 1) {
+            fprintf(stderr, "%s: expected %d numbers, got %d\n", path, total, i);
+            exit(1);
+        }
+    double extra;
+    if (fscanf(f, " %lf", &extra) != EOF) {
+        fprintf(stderr, "%s: more than %d numbers\n", path, total);
+        exit(1);
+    }
+    fclose(f);
+    printf("loaded %d weights from %s\n", total, path);
+}
 %}
 %union { int num; int act; }
 %token <num> NUM
@@ -46,6 +70,8 @@ layers:  layer
        ;
 layer:   DENSE NUM ACT         { add_layer($2, $3); } ;
 %%
-int main(void) {
-    return yyparse();
+int main(int argc, char **argv) {
+    if (yyparse() != 0) return 1;
+    if (argc > 1) load_weights(argv[1]);
+    return 0;
 }
